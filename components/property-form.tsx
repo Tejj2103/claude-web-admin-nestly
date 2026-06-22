@@ -65,7 +65,7 @@ export function PropertyForm({
 }) {
   return (
     <form action={action} className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Title" name="title" defaultValue={values?.title} required />
         <Field label="Location (display text)" name="location" defaultValue={values?.location} required />
         <Field label="City / area" name="city" defaultValue={values?.city} />

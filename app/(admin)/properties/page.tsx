@@ -1,6 +1,35 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { MobileCardRow } from "@/components/mobile-card-row";
 import { setPropertyHold } from "./actions";
+
+function RowActions({ id, status }: { id: string; status: string }) {
+  return (
+    <div className="flex gap-2">
+      <Link
+        href={`/properties/${id}/edit`}
+        className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+      >
+        Edit
+      </Link>
+      {status !== "hold" && (
+        <form
+          action={async () => {
+            "use server";
+            await setPropertyHold(id);
+          }}
+        >
+          <button
+            type="submit"
+            className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+          >
+            Delete
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
 
 export default async function PropertiesPage({
   searchParams,
@@ -27,20 +56,20 @@ export default async function PropertiesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-zinc-900">Properties</h1>
           <p className="mt-1 text-sm text-zinc-500">{(properties ?? []).length} listings.</p>
         </div>
         <Link
           href="/properties/new"
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          className="self-start rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
         >
           New property
         </Link>
       </div>
 
-      <form className="flex gap-3" method="get">
+      <form className="flex flex-col gap-3 sm:flex-row sm:items-center" method="get">
         <select
           name="status"
           defaultValue={status ?? ""}
@@ -72,7 +101,7 @@ export default async function PropertiesPage({
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+      <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-white md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-zinc-200 bg-zinc-50 text-zinc-500">
             <tr>
@@ -93,29 +122,7 @@ export default async function PropertiesPage({
                 <td className="px-4 py-3 text-zinc-600">₹{property.price.toLocaleString("en-IN")}</td>
                 <td className="px-4 py-3 text-zinc-600 capitalize">{property.status}</td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-2">
-                    <Link
-                      href={`/properties/${property.id}/edit`}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-                    >
-                      Edit
-                    </Link>
-                    {property.status !== "hold" && (
-                      <form
-                        action={async () => {
-                          "use server";
-                          await setPropertyHold(property.id);
-                        }}
-                      >
-                        <button
-                          type="submit"
-                          className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
-                      </form>
-                    )}
-                  </div>
+                  <RowActions id={property.id} status={property.status} />
                 </td>
               </tr>
             ))}
@@ -128,6 +135,27 @@ export default async function PropertiesPage({
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex flex-col gap-3 md:hidden">
+        {(properties ?? []).map((property) => (
+          <MobileCardRow
+            key={property.id}
+            fields={[
+              { label: "Title", value: property.title },
+              { label: "Area", value: property.city || "—" },
+              { label: "Category", value: property.category },
+              { label: "Price", value: `₹${property.price.toLocaleString("en-IN")}` },
+              { label: "Status", value: <span className="capitalize">{property.status}</span> },
+            ]}
+            actions={<RowActions id={property.id} status={property.status} />}
+          />
+        ))}
+        {(properties ?? []).length === 0 && (
+          <p className="rounded-2xl border border-zinc-200 bg-white px-4 py-6 text-center text-zinc-400">
+            No properties match these filters.
+          </p>
+        )}
       </div>
     </div>
   );
